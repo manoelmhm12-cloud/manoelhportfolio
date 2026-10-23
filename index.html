@@ -36,6 +36,10 @@ header.top .wrap{padding-top:14px;padding-bottom:14px;display:flex;flex-wrap:wra
 nav.main{display:flex;flex-wrap:wrap;gap:4px 32px;font-size:13px}
 .navlink{text-decoration:none;padding:12px 0;border-bottom:1px solid transparent}
 .navlink:hover{border-bottom-color:currentColor}
+.langs{display:flex;align-items:center;gap:2px}
+.lang{font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;min-height:44px;min-width:36px;padding:0 6px;border:0;border-bottom:1px solid transparent;background:transparent;color:inherit;opacity:.6}
+.lang:hover{opacity:1}
+.lang.on{opacity:1;border-bottom-color:currentColor}
 .hero{position:relative;overflow:hidden;background:#141412;color:var(--paper);min-height:780px;display:flex;flex-direction:column}
 .hero .veil{position:absolute;inset:0;background:rgba(12,12,11,.52)}
 .hero .vig{position:absolute;inset:0;box-shadow:inset 0 0 260px rgba(0,0,0,.85)}
@@ -127,6 +131,7 @@ footer a{text-decoration:none}
 <a class="navlink" href="#trabalhos">Trabalhos</a>
 <a class="navlink" href="#sobre">Sobre</a>
 <a class="navlink" href="#contato">Contato</a>
+<span class="langs" role="group" aria-label="Idioma"><button type="button" class="lang on" data-lang="pt" lang="pt-BR" aria-pressed="true">PT</button><span aria-hidden="true">|</span><button type="button" class="lang" data-lang="en" lang="en" aria-pressed="false">EN</button></span>
 </nav>
 </div>
 </header>
@@ -139,7 +144,7 @@ footer a{text-decoration:none}
 <div class="inner wrap">
 <div class="clock mono"><span><span id="clock">--:--:--</span> <svg class="flag" viewBox="0 0 20 14" aria-hidden="true" style="display: inline-block; height: 0.9em; width: 1.29em; vertical-align: -0.1em; margin: 0 0.4em 0 0.15em"><rect width="20" height="14" fill="#009C3B"></rect><path d="M10 1.4 18.6 7 10 12.6 1.4 7Z" fill="#FFDF00"></path><circle cx="10" cy="7" r="3.4" fill="#002776"></circle><path d="M6.7 6.2Q10 5.3 13.4 7.3" stroke="#FFFFFF" stroke-width="0.7" fill="none"></path></svg>Brasil</span><span id="date">&nbsp;</span></div>
 <div>
-<h1>Vídeos<br><em>&amp;</em> Filmes</h1>
+<h1 data-i18n="h1">Vídeos<br><em>&amp;</em> Filmes</h1>
 <div class="herorow">
 <p>Curtas, casamentos, eventos, gastronomia, games e peças comerciais.</p>
 <a class="btn light mono" href="#trabalhos">Ver trabalhos <span aria-hidden="true">↓</span></a>
@@ -152,7 +157,7 @@ footer a{text-decoration:none}
 
 <section class="feat wrap" aria-labelledby="destaque-t">
 <div class="left">
-<h2 id="destaque-t">Em<br><em>destaque</em><br>agora</h2>
+<h2 id="destaque-t" data-i18n="destaque">Em<br><em>destaque</em><br>agora</h2>
 <a class="card side" data-preview href="https://drive.google.com/file/d/1M9mIk7DoRTz8S3ojBCkzgw6plIeZaEyO/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Assistir Capital Moto Week: Pódio Vibra 2026 (abre em nova aba)">
 <div class="frame"><img class="media" src="media/cmw-vibra.jpg" alt=""><video class="media preview" src="media/cmw-vibra.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><span class="scrim"></span>
 <span class="mono meta">4K · 3840×2160</span>
@@ -457,7 +462,7 @@ footer a{text-decoration:none}
 <section id="contato" class="contact wrap" aria-labelledby="contato-t">
 <div style="display:flex;flex-direction:column;gap:28px">
 <span class="mono" style="font-size:13px">[ Contato ]</span>
-<h2 id="contato-t">Vamos<br><em>criar</em>?</h2>
+<h2 id="contato-t" data-i18n="contato">Vamos<br><em>criar</em>?</h2>
 <div class="links mono">
 <a href="mailto:manoelmhm12@gmail.com">manoelmhm12@gmail.com</a>
 <a href="https://wa.me/5561996108252" target="_blank" rel="noopener noreferrer">WhatsApp (61) 99610-8252</a>
@@ -487,23 +492,122 @@ footer a{text-decoration:none}
 (function () {
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Idioma: português para quem está no Brasil (fuso brasileiro ou navegador em português),
+  // inglês para os demais. A escolha feita na chave PT | EN fica salva; ?lang=en força o idioma.
+  var BR_ZONES = ['America/Sao_Paulo', 'America/Bahia', 'America/Fortaleza', 'America/Recife', 'America/Maceio', 'America/Belem', 'America/Araguaina', 'America/Santarem', 'America/Manaus', 'America/Boa_Vista', 'America/Porto_Velho', 'America/Cuiaba', 'America/Campo_Grande', 'America/Rio_Branco', 'America/Eirunepe', 'America/Noronha'];
+  function detect() {
+    var q = (location.search.match(/[?&]lang=(pt|en)\b/) || [])[1];
+    if (q) return q;
+    try { var saved = localStorage.getItem('lang'); if (saved === 'pt' || saved === 'en') return saved; } catch (e) {}
+    var zone = '';
+    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    if (BR_ZONES.indexOf(zone) !== -1) return 'pt';
+    var first = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    return /^pt\b/i.test(first) ? 'pt' : 'en';
+  }
+
+  var EN = {
+    'Trabalhos': 'Work', 'Sobre': 'About', 'Contato': 'Contact', 'Brasil': 'Brazil',
+    'Curtas, casamentos, eventos, gastronomia, games e peças comerciais.': 'Short films, weddings, events, food & beverage, games and commercials.',
+    'Ver trabalhos': 'See the work',
+    '[ Destaque ]': '[ Featured ]',
+    '▶ Assistir': '▶ Watch',
+    'Pódio Vibra 2026': 'Vibra Podium 2026',
+    '[ 30 vídeos · 6 temas ]': '[ 30 videos · 6 categories ]',
+    'Todos': 'All', 'Curtas': 'Short films', 'Institucional': 'Corporate', 'Casamentos': 'Weddings', 'Eventos': 'Events', 'Gastronomia': 'Food & beverage',
+    '[ 01 — Curtas e projetos autorais ]': '[ 01 — Short films & personal projects ]',
+    'Narrativa, direção e experimentação.': 'Storytelling, directing and experimentation.',
+    '[ 02 — Institucional e publicidade ]': '[ 02 — Corporate & advertising ]',
+    'Peças comerciais para marcas e negócios.': 'Commercial pieces for brands and businesses.',
+    '[ 03 — Casamentos ]': '[ 03 — Weddings ]',
+    'Filmes de cerimônia e celebração.': 'Ceremony and celebration films.',
+    '[ 04 — Eventos e inaugurações ]': '[ 04 — Events & grand openings ]',
+    'Shows, festivais, aniversários e inaugurações.': 'Concerts, festivals, anniversaries and grand openings.',
+    '[ 05 — Gastronomia ]': '[ 05 — Food & beverage ]',
+    'Vídeos para restaurantes e cafés.': 'Videos for restaurants and cafés.',
+    'Vídeos para estúdios e marcas de jogos.': 'Videos for game studios and brands.',
+    '· 2 vídeos': '· 2 videos', '· 4 vídeos': '· 4 videos', '· 6 vídeos': '· 6 videos', '· 7 vídeos': '· 7 videos',
+    'Curta-metragem': 'Short film', 'Filme': 'Film', 'Vídeo': 'Video', 'Vídeo 1': 'Video 1', 'Vídeo 2': 'Video 2', 'Vídeo 3': 'Video 3',
+    'Ação R2': 'R2 activation', 'Principal': 'Main film',
+    'Ensaios da Anitta': 'Anitta Rehearsals',
+    'Inauguração, ambientação': 'Grand opening, ambience', 'Inauguração, malhação': 'Grand opening, workout', 'Aniversário de 1 ano': '1st anniversary',
+    'Agosto, saída 2: Pokes': 'August, drop 2: Pokes', 'Agosto, saída 2: Sanduíche Foccacia': 'August, drop 2: Focaccia sandwich', 'Agosto, saída 2: Tost de Salmão': 'August, drop 2: Salmon toast',
+    'Quadrado · 2160×2160': 'Square · 2160×2160',
+    'Filmmaker e editor de vídeo': 'Filmmaker & video editor',
+    'Sou filmmaker e editor de vídeo, apaixonado por audiovisual, iluminação e narrativa visual.': 'I’m a filmmaker and video editor, passionate about film, lighting and visual storytelling.',
+    'Busco transformar ideias em experiências visuais autênticas, explorando a criatividade, a técnica e a linguagem cinematográfica para contar histórias e criar projetos que conectem pessoas e marcas.': 'I turn ideas into authentic visual experiences, using creativity, craft and cinematic language to tell stories and build projects that connect people and brands.',
+    'Fale comigo': 'Get in touch',
+    '[ Contato ]': '[ Contact ]',
+    'WhatsApp (61) 99610-8252': 'WhatsApp +55 61 99610-8252',
+    'Nome': 'Name', 'Assunto': 'Subject', 'Mensagem': 'Message', 'Enviar mensagem': 'Send message',
+    'Abre o seu app de e-mail com a mensagem pronta.': 'Opens your email app with the message ready.',
+    'Voltar ao topo ↑': 'Back to top ↑'
+  };
+  var EN_ATTR = { 'Principal': 'Main', 'Abertura': 'Intro', 'Filtrar por tema': 'Filter by category', 'Idioma': 'Language' };
+  var EN_HTML = { h1: 'Videos<br><em>&amp;</em> Films', destaque: 'Featured<br><em>right</em><br>now', contato: 'Shall we<br><em>create</em>?' };
+  var WORDS = {
+    pt: ['Vídeos & Filmes', 'Portfólio 2026', 'Curtas', 'Casamentos', 'Publicidade', 'Eventos', 'Gastronomia', 'Games'],
+    en: ['Videos & Films', 'Portfolio 2026', 'Short films', 'Weddings', 'Advertising', 'Events', 'Food & beverage', 'Games']
+  };
+  var DESC = {
+    pt: 'Vídeos & Filmes — portfólio de Manoel Henrique, filmmaker e editor de vídeo.',
+    en: 'Videos & Films — portfolio of Manoel Henrique, filmmaker and video editor.'
+  };
+
+  // Guarda o texto original (português) de cada trecho traduzível
+  var skip = { clock: 1, clock2: 1, date: 1, ticker: 1 };
+  var texts = [];
+  (function collect(el) {
+    el.childNodes.forEach(function (n) {
+      if (n.nodeType === 3) { if (n.nodeValue.trim()) texts.push({ node: n, pt: n.nodeValue }); }
+      else if (n.nodeType === 1 && !/^(script|style|svg)$/i.test(n.nodeName) && !n.hasAttribute('data-i18n') && !skip[n.id] && !n.classList.contains('langs')) collect(n);
+    });
+  })(document.body);
+  var labels = Array.prototype.map.call(document.querySelectorAll('[aria-label]'), function (el) { return { el: el, pt: el.getAttribute('aria-label') }; });
+  var blocks = Array.prototype.map.call(document.querySelectorAll('[data-i18n]'), function (el) { return { el: el, pt: el.innerHTML }; });
+  var desc = document.querySelector('meta[name="description"]');
+
+  function tr(s) { return EN[s] || s; }
+  function labelEn(s) {
+    var m = s.match(/^Assistir (.+?): (.+) \(abre em nova aba\)$/);
+    return m ? 'Watch ' + tr(m[1]) + ': ' + tr(m[2]) + ' (opens in a new tab)' : (EN_ATTR[s] || s);
+  }
+
+  var lang = 'pt';
+  var ticker = document.getElementById('ticker');
+  function setLang(l, remember) {
+    lang = l;
+    var en = l === 'en';
+    document.documentElement.lang = en ? 'en' : 'pt-BR';
+    texts.forEach(function (t) { var k = t.pt.trim(); t.node.nodeValue = en && EN[k] ? t.pt.replace(k, EN[k]) : t.pt; });
+    labels.forEach(function (a) { a.el.setAttribute('aria-label', en ? labelEn(a.pt) : a.pt); });
+    blocks.forEach(function (b) { b.el.innerHTML = en ? EN_HTML[b.el.getAttribute('data-i18n')] : b.pt; });
+    if (desc) desc.setAttribute('content', DESC[l]);
+    ticker.textContent = '';
+    WORDS[l].concat(WORDS[l]).forEach(function (w) { var s = document.createElement('span'); s.textContent = w + '  ✦'; ticker.appendChild(s); });
+    document.querySelectorAll('.lang').forEach(function (b) { var on = b.getAttribute('data-lang') === l; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    if (remember) { try { localStorage.setItem('lang', l); } catch (e) {} }
+    tick();
+  }
+  document.querySelectorAll('.lang').forEach(function (b) {
+    b.addEventListener('click', function () { setLang(b.getAttribute('data-lang'), true); });
+  });
+
   // Relógio de Brasília
   var tz = 'America/Sao_Paulo';
   function tick() {
     var d = new Date();
-    var t = d.toLocaleTimeString('pt-BR', { timeZone: tz, hour12: false });
-    var parts = new Intl.DateTimeFormat('pt-BR', { timeZone: tz, weekday: 'long', day: '2-digit', month: '2-digit', year: '2-digit' }).formatToParts(d);
+    var loc = lang === 'en' ? 'en-US' : 'pt-BR';
+    var t = d.toLocaleTimeString(loc, { timeZone: tz, hourCycle: 'h23' });
+    var parts = new Intl.DateTimeFormat(loc, { timeZone: tz, weekday: 'long', day: '2-digit', month: '2-digit', year: '2-digit' }).formatToParts(d);
     var get = function (k) { var p = parts.find(function (x) { return x.type === k; }); return p ? p.value : ''; };
+    var dm = lang === 'en' ? get('month') + '.' + get('day') : get('day') + '.' + get('month');
     document.getElementById('clock').textContent = t;
     document.getElementById('clock2').textContent = t;
-    document.getElementById('date').textContent = (get('weekday').split('-')[0] + ', ' + get('day') + '.' + get('month') + '.' + get('year')).toUpperCase();
+    document.getElementById('date').textContent = (get('weekday').split('-')[0] + ', ' + dm + '.' + get('year')).toUpperCase();
   }
-  tick(); setInterval(tick, 1000);
-
-  // Faixa corrida
-  var words = ['Vídeos & Filmes', 'Portfólio 2026', 'Curtas', 'Casamentos', 'Publicidade', 'Eventos', 'Gastronomia', 'Games'];
-  var ticker = document.getElementById('ticker');
-  words.concat(words).forEach(function (w) { var s = document.createElement('span'); s.textContent = w + '  ✦'; ticker.appendChild(s); });
+  setLang(detect(), false);
+  setInterval(tick, 1000);
 
   // Vídeos em loop (abertura e destaque)
   var loops = document.querySelectorAll('video[autoplay]');
@@ -567,7 +671,7 @@ footer a{text-decoration:none}
     ev.preventDefault();
     var f = ev.target;
     var nome = f.nome.value.trim();
-    var assunto = f.assunto.value.trim() || ('Contato pelo portfólio' + (nome ? ' — ' + nome : ''));
+    var assunto = f.assunto.value.trim() || ((lang === 'en' ? 'Portfolio inquiry' : 'Contato pelo portfólio') + (nome ? ' — ' + nome : ''));
     var corpo = f.mensagem.value + (nome ? '\n\n' + nome : '');
     location.href = 'mailto:manoelmhm12@gmail.com?subject=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(corpo);
   });
