@@ -157,6 +157,11 @@ footer a{text-decoration:none}
 .player .close:hover{background:rgba(90,90,97,.8)}
 body.lock{overflow:hidden}
 @media (prefers-reduced-motion: reduce){.grid .frame,.player,.player .box{transition:none}.grid .card:hover .frame,.grid .card:focus-visible .frame{transform:none}}
+.spot{position:fixed;inset:0;z-index:11;background:rgba(8,8,8,.55);opacity:0;pointer-events:none;transition:opacity .45s ease}
+.spot.on{opacity:1}
+[data-preview].lit{position:relative;z-index:12}
+[data-preview].lit .ctitle,.big.lit{color:var(--paper)}
+@media (prefers-reduced-motion: reduce){.spot{transition:none}}
 </style>
 </head>
 <body>
@@ -525,6 +530,7 @@ body.lock{overflow:hidden}
 </div>
 </footer>
 
+<div class="spot" id="spot" aria-hidden="true"></div>
 <div class="player" id="player" role="dialog" aria-modal="true" aria-labelledby="pTitle" hidden>
 <button class="close" type="button" id="pClose" aria-label="Fechar">✕</button>
 <div class="box">
@@ -687,13 +693,30 @@ body.lock{overflow:hidden}
     v.classList.remove('on'); v.pause();
     if (active === v) active = null;
   }
+  // Escurece o resto da página enquanto um vídeo está em foco
+  var spot = document.getElementById('spot'), litCard = null, unlitT = null;
+  function light(card) {
+    clearTimeout(unlitT);
+    if (litCard && litCard !== card) litCard.classList.remove('lit');
+    litCard = card; card.classList.add('lit'); spot.classList.add('on');
+  }
+  function unlight(card, delay) {
+    clearTimeout(unlitT);
+    unlitT = setTimeout(function () {
+      if (litCard !== card) return;
+      spot.classList.remove('on');
+      setTimeout(function () { if (litCard === card && !spot.classList.contains('on')) { card.classList.remove('lit'); litCard = null; } }, 450);
+    }, delay || 0);
+  }
   var cards = document.querySelectorAll('[data-preview]');
   cards.forEach(function (c) {
-    c.addEventListener('mouseenter', function () { start(c); });
-    c.addEventListener('mouseleave', function () { stop(c); });
-    c.addEventListener('focus', function () { start(c); });
-    c.addEventListener('blur', function () { stop(c); });
-    c.addEventListener('touchstart', function () { start(c); }, { passive: true });
+    c.addEventListener('mouseenter', function () { start(c); light(c); });
+    c.addEventListener('mouseleave', function () { stop(c); unlight(c); });
+    c.addEventListener('focus', function () { start(c); light(c); });
+    c.addEventListener('blur', function () { stop(c); unlight(c); });
+    c.addEventListener('touchstart', function () { start(c); light(c); }, { passive: true });
+    c.addEventListener('touchend', function () { unlight(c, 1200); }, { passive: true });
+    c.addEventListener('touchcancel', function () { unlight(c, 300); }, { passive: true });
   });
   if ('IntersectionObserver' in window && matchMedia('(hover: none)').matches) {
     var io = new IntersectionObserver(function (entries) {
