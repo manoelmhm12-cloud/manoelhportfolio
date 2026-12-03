@@ -120,6 +120,43 @@ footer{background:var(--ink);color:var(--paper)}
 footer .wrap{padding-top:36px;padding-bottom:36px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 40px;font-size:12px;font-weight:300}
 footer a{text-decoration:none}
 @media (prefers-reduced-motion: reduce){.ticker{animation:none}.media,.watch{transition:none}html{scroll-behavior:auto}}
+/* Miniaturas no estilo Apple TV: cantos arredondados, título sobre a imagem, profundidade */
+.grid{gap:44px 28px}
+.grid .card{perspective:1000px;color:var(--ink)}
+.grid .frame{border-radius:14px;align-items:center;padding:14px 16px 20px;box-shadow:0 12px 26px rgba(15,15,14,.22),0 3px 8px rgba(15,15,14,.16);transform-style:preserve-3d;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s cubic-bezier(.2,.8,.2,1)}
+.grid .frame .scrim{background:linear-gradient(to top,rgba(0,0,0,.7) 0%,rgba(0,0,0,0) 50%)}
+.grid .meta{width:100%;justify-content:flex-end}
+.grid .meta span:first-child{display:none}
+.grid .meta span:last-child{font-size:10px;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.grid .brand{text-align:center;font-size:clamp(28px,2.6vw,42px);text-shadow:0 2px 16px rgba(0,0,0,.55)}
+.grid .watch{display:none}
+.grid .ctitle{padding-top:14px;padding-left:2px;font-size:15px;color:var(--muted);font-weight:500}
+.grid .card:hover .media{transform:none}
+.grid .card:hover .frame,.grid .card:focus-visible .frame{transform:translateY(-8px) scale(1.045) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));box-shadow:0 34px 56px rgba(15,15,14,.38),0 10px 20px rgba(15,15,14,.22)}
+.grid .shine{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.3),rgba(255,255,255,0) 58%)}
+.grid .card:hover .shine,.grid .card:focus-visible .shine{opacity:1}
+.grid .card:focus-visible{outline:none}
+.grid .card:focus-visible .frame{outline:3px solid var(--ink);outline-offset:4px}
+.side .frame,.big .frame{border-radius:14px;box-shadow:0 18px 40px rgba(15,15,14,.28),0 4px 10px rgba(15,15,14,.16)}
+/* Player */
+.player{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:clamp(16px,4vw,56px);background:rgba(8,8,8,.62);-webkit-backdrop-filter:blur(30px) saturate(1.2);backdrop-filter:blur(30px) saturate(1.2);opacity:0;transition:opacity .3s}
+.player[hidden]{display:none}
+.player.show{opacity:1}
+.player .box{width:min(1200px,100%);transform:scale(.96);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.player.show .box{transform:none}
+.player .screen{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 44px 90px rgba(0,0,0,.6),0 12px 24px rgba(0,0,0,.4)}
+.player .screen img,.player .screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.player .poster{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,3.4vw,44px);background:linear-gradient(to top,rgba(0,0,0,.78) 0%,rgba(0,0,0,0) 58%);color:#F5F5F7}
+.player .ptitle{font-size:clamp(36px,5.4vw,80px);font-stretch:70%;font-weight:700;text-transform:uppercase;line-height:.9;letter-spacing:-.01em}
+.player .psub{margin-top:10px;font-size:clamp(15px,1.4vw,18px);color:#D1D1D6}
+.player .play{align-self:flex-start;margin-top:24px;display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 28px;border:0;border-radius:12px;background:#F5F5F7;color:#111;font:600 17px 'Archivo',sans-serif;cursor:pointer;transition:transform .2s,background .2s}
+.player .play:hover{background:#fff;transform:scale(1.04)}
+.player .info{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:18px;color:#A1A1A6;font-size:14px}
+.player .info a{color:#F5F5F7}
+.player .close{position:fixed;top:18px;left:18px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(60,60,67,.62);color:#F5F5F7;font-size:18px;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.player .close:hover{background:rgba(90,90,97,.8)}
+body.lock{overflow:hidden}
+@media (prefers-reduced-motion: reduce){.grid .frame,.player,.player .box{transition:none}.grid .card:hover .frame,.grid .card:focus-visible .frame{transform:none}}
 </style>
 </head>
 <body>
@@ -488,6 +525,14 @@ footer a{text-decoration:none}
 </div>
 </footer>
 
+<div class="player" id="player" role="dialog" aria-modal="true" aria-labelledby="pTitle" hidden>
+<button class="close" type="button" id="pClose" aria-label="Fechar">✕</button>
+<div class="box">
+<div class="screen" id="pScreen"><img id="pPoster" alt=""><div class="poster" id="pPosterUi"><span class="ptitle" id="pTitle"></span><span class="psub" id="pSub"></span><button class="play" type="button" id="pPlay">▶ Assistir</button></div></div>
+<div class="info"><span id="pMeta"></span><a id="pOpen" href="#" target="_blank" rel="noopener noreferrer">Abrir no Google Drive ↗</a></div>
+</div>
+</div>
+
 <script>
 (function () {
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -541,9 +586,10 @@ footer a{text-decoration:none}
     'WhatsApp (61) 99610-8252': 'WhatsApp +55 61 99610-8252',
     'Nome': 'Name', 'Assunto': 'Subject', 'Mensagem': 'Message', 'Enviar mensagem': 'Send message',
     'Abre o seu app de e-mail com a mensagem pronta.': 'Opens your email app with the message ready.',
-    'Voltar ao topo ↑': 'Back to top ↑'
+    'Voltar ao topo ↑': 'Back to top ↑',
+    'Abrir no Google Drive ↗': 'Open in Google Drive ↗'
   };
-  var EN_ATTR = { 'Principal': 'Main', 'Abertura': 'Intro', 'Filtrar por tema': 'Filter by category', 'Idioma': 'Language' };
+  var EN_ATTR = { 'Principal': 'Main', 'Abertura': 'Intro', 'Filtrar por tema': 'Filter by category', 'Idioma': 'Language', 'Fechar': 'Close' };
   var EN_HTML = { h1: 'Videos<br><em>&amp;</em> Films', destaque: 'Featured<br><em>right</em><br>now', contato: 'Shall we<br><em>create</em>?' };
   var WORDS = {
     pt: ['Vídeos & Filmes', 'Portfólio 2026', 'Curtas', 'Casamentos', 'Publicidade', 'Eventos', 'Gastronomia', 'Games'],
@@ -655,6 +701,66 @@ footer a{text-decoration:none}
     }, { rootMargin: '-45% 0px -45% 0px' });
     cards.forEach(function (c) { io.observe(c); });
   }
+
+  // Miniaturas: inclinação e brilho que acompanham o cursor (efeito de foco da Apple TV)
+  if (!reduced && matchMedia('(hover: hover)').matches) {
+    document.querySelectorAll('.grid .card').forEach(function (c) {
+      var fr = c.querySelector('.frame');
+      var sh = document.createElement('span'); sh.className = 'shine'; fr.appendChild(sh);
+      c.addEventListener('mousemove', function (e) {
+        var r = fr.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        fr.style.setProperty('--ry', ((x - .5) * 8).toFixed(2) + 'deg');
+        fr.style.setProperty('--rx', ((.5 - y) * 6).toFixed(2) + 'deg');
+        fr.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+        fr.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+      });
+      c.addEventListener('mouseleave', function () { ['--rx', '--ry'].forEach(function (k) { fr.style.removeProperty(k); }); });
+    });
+  }
+
+  // Player: abre o vídeo do Drive numa janela sobre a página
+  var player = document.getElementById('player'), screen = document.getElementById('pScreen');
+  var pPoster = document.getElementById('pPoster'), pUi = document.getElementById('pPosterUi'), pPlay = document.getElementById('pPlay');
+  var current = null, opener = null;
+  function openPlayer(a) {
+    var m = a.href.match(/\/d\/([^/]+)/); if (!m) return false;
+    current = m[1]; opener = a;
+    var img = a.querySelector('img.media'), vid = a.querySelector('video');
+    pPoster.src = img ? img.src : (vid && vid.poster) || '';
+    var brand = a.querySelector('.brand'), sub = a.querySelector('.ctitle') || a.querySelector('.sub'), meta = a.querySelector('.meta span:first-child') || a.querySelector('.meta');
+    document.getElementById('pTitle').textContent = brand ? brand.textContent : '';
+    document.getElementById('pSub').textContent = sub ? sub.textContent : '';
+    document.getElementById('pMeta').textContent = meta ? meta.textContent : '';
+    document.getElementById('pOpen').href = a.href;
+    var old = screen.querySelector('iframe'); if (old) old.remove();
+    pPoster.hidden = false; pUi.hidden = false;
+    player.hidden = false; document.body.classList.add('lock');
+    requestAnimationFrame(function () { player.classList.add('show'); });
+    pPlay.focus();
+    return true;
+  }
+  function closePlayer() {
+    player.classList.remove('show');
+    var f = screen.querySelector('iframe'); if (f) f.remove();
+    setTimeout(function () { player.hidden = true; }, reduced ? 0 : 300);
+    document.body.classList.remove('lock');
+    if (opener) opener.focus();
+  }
+  pPlay.addEventListener('click', function () {
+    var f = document.createElement('iframe');
+    f.src = 'https://drive.google.com/file/d/' + current + '/preview';
+    f.allow = 'autoplay; fullscreen'; f.allowFullscreen = true; f.title = document.getElementById('pTitle').textContent;
+    screen.appendChild(f); pPoster.hidden = true; pUi.hidden = true;
+  });
+  document.getElementById('pClose').addEventListener('click', closePlayer);
+  player.addEventListener('click', function (e) { if (e.target === player) closePlayer(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !player.hidden) closePlayer(); });
+  document.querySelectorAll('a.card').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      if (openPlayer(a)) e.preventDefault();
+    });
+  });
 
   // Filtro por tema
   var chips = document.querySelectorAll('.chip');
