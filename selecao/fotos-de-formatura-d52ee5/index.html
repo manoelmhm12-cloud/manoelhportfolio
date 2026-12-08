@@ -83,6 +83,10 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-tou
 .tile,.viewer{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .shield{position:absolute;inset:0;z-index:1}
 @media print{body{display:none!important}}
+/* contra capturas de tela */
+body.shot .tile img,body.shot #vImg{filter:blur(40px) brightness(.4);transition:none}
+.shotmsg{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(10,10,10,.9);color:#fff;text-align:center;padding:24px}
+body.shot .shotmsg{display:grid}
 </style>
 </head>
 <body>
@@ -119,6 +123,7 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-tou
   </div>
 </div>
 
+<div class="shotmsg" aria-hidden="true"><p class="mono">Capturas de tela não são permitidas nesta galeria.</p></div>
 <script>
 (async function () {
   const app = document.getElementById('app');
@@ -279,6 +284,22 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-tou
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && ['s', 'p'].includes(e.key.toLowerCase())) e.preventDefault();
   });
+
+  // dificulta capturas de tela: esconde as fotos quando a página perde o foco
+  // ou quando são apertados atalhos de captura (Cmd+Shift no Mac, Print Screen, Win+Shift no Windows)
+  let shotT = null;
+  const hide = () => { clearTimeout(shotT); document.body.classList.add('shot'); };
+  const unhide = (ms) => { clearTimeout(shotT); shotT = setTimeout(() => document.body.classList.remove('shot'), ms || 0); };
+  window.addEventListener('blur', hide);
+  window.addEventListener('focus', () => unhide(300));
+  document.addEventListener('visibilitychange', () => document.hidden ? hide() : unhide(300));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'PrintScreen' || (e.metaKey && e.shiftKey) || (e.key === 'Meta' && e.shiftKey) || (e.key === 'Shift' && e.metaKey)) hide();
+  }, true);
+  document.addEventListener('keyup', e => {
+    if (e.key === 'PrintScreen') { hide(); try { navigator.clipboard.writeText(''); } catch (x) {} unhide(1500); }
+    else if (['Meta', 'Shift'].includes(e.key) && document.hasFocus()) unhide(1200);
+  }, true);
 
   // envio
   const sheet = document.getElementById('sheet'), sName = document.getElementById('sName'), sObs = document.getElementById('sObs');
