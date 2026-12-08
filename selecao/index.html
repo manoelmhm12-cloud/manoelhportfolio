@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Seleção · Área restrita</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=DM+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0F0F0E;--paper:#F3F3F1;--muted:#5A5A55;--line:#D9D8D2;--accent:#FF6A2B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Archivo','Helvetica Neue',Helvetica,sans-serif;line-height:1.45}
+button,input{font:inherit}
+.mono{font-family:'DM Mono',ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 clamp(16px,4vw,56px)}
+header{background:var(--ink);color:var(--paper)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+.logo{font-weight:700;font-stretch:88%;font-size:20px;text-decoration:none;color:inherit}
+h1{margin:48px 0 8px;font-size:clamp(44px,8vw,96px);line-height:.9;font-stretch:68%;font-weight:800;text-transform:uppercase}
+.lead{color:var(--muted);margin:0 0 32px;max-width:60ch}
+form{display:flex;gap:10px;flex-wrap:wrap;max-width:520px}
+input{flex:1;min-width:220px;padding:14px 16px;border:1px solid var(--ink);border-radius:8px;background:#fff}
+.btn{border:0;background:var(--ink);color:var(--paper);padding:13px 20px;border-radius:999px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}
+.err{color:#B3261E;min-height:1.5em;margin:10px 0 0}
+.list{display:grid;gap:16px;margin:8px 0 64px}
+.item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:12px}
+.item h2{margin:0;font-size:34px;font-stretch:72%;text-transform:uppercase;line-height:1}
+.meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted)}
+.link{font-family:'DM Mono',ui-monospace,Menlo,monospace;font-size:12px;background:var(--paper);border-radius:8px;padding:10px 12px;word-break:break-all}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.how{border-top:1px solid var(--ink);padding:24px 0 72px;display:grid;gap:10px;max-width:70ch}
+.how h3{margin:0;font-size:24px;font-stretch:72%;text-transform:uppercase}
+.how ol{margin:0;padding-left:20px;display:grid;gap:6px}
+code{font-family:'DM Mono',ui-monospace,Menlo,monospace;font-size:13px;background:#fff;padding:2px 6px;border-radius:4px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="../">Manoel Henrique</a><span class="mono">Área restrita</span></div></header>
+<main class="wrap">
+  <h1>Seleção</h1>
+  <div id="lock">
+    <p class="lead">Área só para o Manoel. Digite a senha para ver as seleções e os links dos clientes.</p>
+    <form id="f"><input type="password" id="pw" autocomplete="current-password" placeholder="Senha" aria-label="Senha" required><button class="btn">Entrar</button></form>
+    <p class="err" id="err" role="alert"></p>
+  </div>
+  <div id="panel" hidden>
+    <p class="lead">Mande o link para o cliente. Ele escolhe as fotos e a seleção chega no seu WhatsApp.</p>
+    <div class="list" id="list"></div>
+    <section class="how">
+      <h3>Como funciona</h3>
+      <ol>
+        <li>Coloque as fotos numa pasta do SSD e peça ao Claude uma nova seleção com o nome da demanda.</li>
+        <li>Envie para o cliente o link que aparece aqui.</li>
+        <li>A seleção chega no seu WhatsApp. Copie a mensagem e peça ao Claude para separar; as fotos escolhidas (com os arquivos RAW) vão para a pasta “… - Selecionadas”.</li>
+      </ol>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  const f = document.getElementById('f'), pw = document.getElementById('pw'), err = document.getElementById('err');
+  async function unlock(senha) {
+    const r = await fetch('painel.bin', { cache: 'no-store' });
+    const b = new Uint8Array(await r.arrayBuffer());
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b.slice(0, 16), iterations: 250000, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const out = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, key, b.slice(28));
+    return JSON.parse(new TextDecoder().decode(out));
+  }
+  function render(lista) {
+    const box = document.getElementById('list');
+    if (!lista.length) { box.innerHTML = '<p class="lead">Nenhuma seleção criada ainda.</p>'; return; }
+    lista.forEach(d => {
+      const el = document.createElement('article'); el.className = 'item';
+      const dt = new Date(d.criada).toLocaleDateString('pt-BR');
+      el.innerHTML = '<h2></h2><div class="meta mono"><span>' + d.fotos + ' fotos</span><span>Criada em ' + dt + '</span></div>' +
+        '<div class="link"></div><div class="meta"><span>Seleção vai para: <b class="dest"></b></span></div>' +
+        '<div class="row"><button class="btn copy">Copiar link</button>' +
+        '<a class="btn ghost wa" target="_blank" rel="noopener">Mandar pelo WhatsApp</a>' +
+        '<a class="btn ghost open" target="_blank" rel="noopener">Abrir como cliente</a></div>';
+      el.querySelector('h2').textContent = d.nome;
+      el.querySelector('.link').textContent = d.link;
+      el.querySelector('.dest').textContent = d.origem + '/' + d.pasta;
+      el.querySelector('.open').href = d.link;
+      el.querySelector('.wa').href = 'https://wa.me/?text=' + encodeURIComponent('Oi! Aqui estão as fotos de ' + d.nome + ' para você escolher: ' + d.link);
+      el.querySelector('.copy').onclick = async e => {
+        try { await navigator.clipboard.writeText(d.link); e.target.textContent = 'Copiado ✓'; }
+        catch (x) { prompt('Copie o link:', d.link); }
+        setTimeout(() => e.target.textContent = 'Copiar link', 2000);
+      };
+      box.appendChild(el);
+    });
+  }
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); err.textContent = 'Verificando…';
+    try {
+      const lista = await unlock(pw.value);
+      err.textContent = ''; document.getElementById('lock').hidden = true;
+      document.getElementById('panel').hidden = false; render(lista);
+    } catch (x) { err.textContent = 'Senha incorreta.'; pw.select(); }
+  });
+})();
+</script>
+</body>
+</html>

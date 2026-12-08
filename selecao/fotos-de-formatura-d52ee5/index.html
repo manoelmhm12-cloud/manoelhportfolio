@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Seleção de fotos · Manoel Henrique</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=DM+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0F0F0E;--paper:#F3F3F1;--muted:#5A5A55;--line:#D9D8D2;--accent:#FF6A2B;--tile:#E6E5E0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Archivo','Helvetica Neue',Helvetica,sans-serif;font-size:16px;line-height:1.45;padding-bottom:96px}
+button{font:inherit;color:inherit;cursor:pointer}
+.mono{font-family:'DM Mono',ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+.wrap{max-width:1440px;margin:0 auto;padding:0 clamp(16px,4vw,56px)}
+header{background:var(--ink);color:var(--paper)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+.logo{font-weight:700;font-stretch:88%;font-size:20px;letter-spacing:-.01em}
+.intro{padding:40px 0 24px;display:grid;gap:14px}
+h1{margin:0;font-size:clamp(40px,7vw,92px);line-height:.9;font-stretch:68%;font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+.intro p{margin:0;max-width:60ch;color:var(--muted)}
+.tabs{display:flex;gap:8px;margin:8px 0 20px;flex-wrap:wrap}
+.tab{border:1px solid var(--ink);background:none;padding:10px 16px;border-radius:0}
+.tab[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,200px),1fr));gap:clamp(8px,1.4vw,16px)}
+.tile{position:relative;aspect-ratio:4/5;background:var(--tile);border-radius:10px;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.tile .open{all:unset;position:absolute;inset:0;cursor:zoom-in;display:block}
+.tile img{width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s}
+.tile img.ok{opacity:1}
+.tile .num{position:absolute;left:8px;bottom:8px;background:rgba(15,15,14,.62);color:#fff;padding:3px 7px;border-radius:999px;font-size:11px;pointer-events:none}
+.tile .pick{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0}
+.tile .pick span{width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:rgba(15,15,14,.28);display:grid;place-items:center;box-shadow:0 1px 6px rgba(0,0,0,.3);transition:background .15s,transform .15s}
+.tile .pick svg{width:16px;height:16px;opacity:0}
+.tile.sel{box-shadow:0 0 0 3px var(--ink)}
+.tile.sel .pick span{background:var(--accent);border-color:var(--accent);transform:scale(1.06)}
+.tile.sel .pick svg{opacity:1}
+.empty{padding:48px 0;color:var(--muted)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--paper);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:72px}
+.count b{font-size:22px;font-weight:700;font-stretch:80%}
+.btn{border:0;background:var(--paper);color:var(--ink);padding:13px 20px;border-radius:999px;font-weight:600}
+.btn.accent{background:var(--accent);color:#111}
+.btn:disabled{opacity:.4;cursor:default}
+.msg{padding:80px 0;max-width:52ch}
+.msg h2{font-size:32px;font-stretch:72%;text-transform:uppercase;margin:0 0 8px}
+/* visualizador */
+.viewer{position:fixed;inset:0;background:#0A0A0A;z-index:40;display:none;color:#fff}
+.viewer.on{display:block}
+.viewer .stage{position:absolute;inset:56px 0 92px;display:grid;place-items:center;touch-action:pan-y}
+.viewer .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .2s}
+.viewer .top{position:absolute;top:0;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 20px}
+.round{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:18px}
+.viewer .nav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;font-size:22px}
+.viewer .prev{left:12px}.viewer .next{right:12px}
+.viewer .bottom{position:absolute;left:0;right:0;bottom:0;height:92px;display:flex;align-items:center;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.viewer .toggle{min-width:200px}
+.viewer .toggle.sel{background:var(--accent)}
+.spin{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;animation:r 1s linear infinite;position:absolute}
+@keyframes r{to{transform:rotate(360deg)}}
+/* envio */
+.sheet{position:fixed;inset:0;background:rgba(10,10,10,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .card{background:var(--paper);width:min(560px,100%);border-radius:18px 18px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom));display:grid;gap:14px}
+@media (min-width:700px){.sheet{align-items:center}.sheet .card{border-radius:18px}}
+.sheet h3{margin:0;font-size:28px;font-stretch:72%;text-transform:uppercase;line-height:1}
+label{display:grid;gap:6px}
+input,textarea{font:inherit;padding:12px 14px;border:1px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:76px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .btn{flex:1;min-width:160px}
+.btn.dark{background:var(--ink);color:var(--paper)}
+.btn.ghost{background:none;border:1px solid var(--ink)}
+.note{color:var(--muted);font-size:14px;margin:0}
+@media (hover:hover){.tile:hover{transform:translateY(-3px);box-shadow:0 14px 26px rgba(15,15,14,.18)}.tile.sel:hover{box-shadow:0 0 0 3px var(--ink),0 14px 26px rgba(15,15,14,.18)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* proteção contra download */
+img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}
+.tile,.viewer{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.shield{position:absolute;inset:0;z-index:1}
+@media print{body{display:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="logo">Manoel Henrique</span><span class="mono">Seleção de fotos</span></div></header>
+<main class="wrap" id="app">
+  <div class="msg" id="loading"><p class="mono">Abrindo a galeria…</p></div>
+</main>
+
+<div class="bar" id="bar" hidden><div class="wrap">
+  <div class="count"><b id="nSel">0</b> <span id="nSelTxt">selecionadas</span><span class="mono" style="opacity:.6"> / <span id="nTot">0</span></span></div>
+  <button class="btn accent" id="send" disabled>Enviar seleção</button>
+</div></div>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Visualizar foto">
+  <div class="top"><span class="mono" id="vPos"></span><button class="round" id="vClose" aria-label="Fechar">✕</button></div>
+  <div class="stage" id="stage"><span class="spin" id="vSpin"></span><img id="vImg" alt="" draggable="false"><span class="shield" aria-hidden="true"></span></div>
+  <button class="round nav prev" id="vPrev" aria-label="Foto anterior">‹</button>
+  <button class="round nav next" id="vNext" aria-label="Próxima foto">›</button>
+  <div class="bottom"><button class="btn toggle" id="vToggle">Selecionar</button></div>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <div class="card">
+    <h3 id="sTitle">Enviar seleção</h3>
+    <p class="note" id="sResume"></p>
+    <label><span class="mono">Seu nome</span><input id="sName" autocomplete="name" placeholder="Como devo te chamar?"></label>
+    <label><span class="mono">Observações (opcional)</span><textarea id="sObs" placeholder="Algum pedido sobre a edição?"></textarea></label>
+    <div class="row">
+      <button class="btn dark" id="sWhats">Enviar pelo WhatsApp</button>
+      <button class="btn ghost" id="sCopy">Copiar lista</button>
+    </div>
+    <p class="note">Mudou de ideia depois? É só ajustar a seleção e enviar de novo.</p>
+    <button class="btn ghost" id="sClose">Voltar</button>
+  </div>
+</div>
+
+<script>
+(async function () {
+  const app = document.getElementById('app');
+  const fail = (t, d) => { app.innerHTML = '<div class="msg"><h2>' + t + '</h2><p>' + d + '</p></div>'; };
+  const slug = location.pathname.replace(/\/+$/, '').split('/').pop();
+  const raw = location.hash.slice(1);
+  if (!raw) return fail('Link incompleto', 'Abra o link exatamente como foi enviado, sem cortar o final.');
+  if (!(window.crypto && crypto.subtle)) return fail('Navegador sem suporte', 'Abra este link no Chrome, Safari ou Firefox atualizados.');
+  const fromB64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+  let key;
+  try { key = await crypto.subtle.importKey('raw', fromB64u(raw), 'AES-GCM', false, ['decrypt']); }
+  catch (e) { return fail('Link inválido', 'Confira se o link foi copiado inteiro.'); }
+  async function dec(url) {
+    const r = await fetch(url, { cache: 'force-cache' });
+    if (!r.ok) throw new Error(r.status);
+    const b = await r.arrayBuffer();
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b, 0, 12) }, key, new Uint8Array(b, 12));
+  }
+  let M;
+  try { M = JSON.parse(new TextDecoder().decode(await dec('m.bin'))); }
+  catch (e) { return fail('Não foi possível abrir', 'Esta seleção pode ter sido encerrada, ou o link está incompleto.'); }
+
+  const pad = n => String(n).padStart(3, '0');
+  const store = 'sel:' + slug;
+  let sel = new Set();
+  try { sel = new Set(JSON.parse(localStorage.getItem(store) || '[]')); } catch (e) {}
+  const save = () => { try { localStorage.setItem(store, JSON.stringify([...sel])); } catch (e) {} };
+  let nome = '';
+  try { nome = localStorage.getItem('selnome') || ''; } catch (e) {}
+
+  document.title = M.nome + ' · Seleção de fotos';
+  app.innerHTML =
+    '<section class="intro"><span class="mono">' + M.itens.length + ' fotos</span><h1></h1>' +
+    '<p>Toque no círculo para selecionar as fotos que você quer. Toque na foto para ver maior. ' +
+    'Sua seleção fica salva neste aparelho; quando terminar, toque em <b>Enviar seleção</b>.</p></section>' +
+    '<div class="tabs"><button class="tab mono" data-f="all" aria-pressed="true">Todas</button>' +
+    '<button class="tab mono" data-f="sel" aria-pressed="false">Selecionadas</button></div>' +
+    '<div class="grid" id="grid"></div><p class="empty" id="empty" hidden>Nenhuma foto selecionada ainda.</p>';
+  app.querySelector('h1').textContent = M.nome;
+  const grid = document.getElementById('grid');
+  const check = '<svg viewBox="0 0 16 16" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+  const tiles = new Map();
+  M.itens.forEach((it, i) => {
+    const t = document.createElement('div');
+    t.className = 'tile' + (sel.has(it.n) ? ' sel' : '');
+    t.dataset.n = it.n; t.dataset.i = i;
+    t.innerHTML = '<button class="open" aria-label="Ver foto ' + pad(it.n) + '"><img alt="" draggable="false"></button>' +
+      '<span class="num mono">' + pad(it.n) + '</span>' +
+      '<button class="pick" aria-pressed="' + sel.has(it.n) + '" aria-label="Selecionar foto ' + pad(it.n) + '"><span>' + check + '</span></button>';
+    grid.appendChild(t); tiles.set(it.n, t);
+  });
+
+  // miniaturas sob demanda, até 6 ao mesmo tempo
+  const queue = []; let running = 0;
+  function pump() {
+    while (running < 6 && queue.length) {
+      const t = queue.shift(); running++;
+      dec('t/' + pad(+t.dataset.n) + '.bin').then(buf => {
+        const img = t.querySelector('img');
+        img.onload = () => img.classList.add('ok');
+        img.src = URL.createObjectURL(new Blob([buf], { type: 'image/jpeg' }));
+      }).catch(() => {}).finally(() => { running--; pump(); });
+    }
+  }
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { io.unobserve(e.target); queue.push(e.target); pump(); }
+  }), { rootMargin: '800px 0px' });
+  tiles.forEach(t => io.observe(t));
+
+  const bar = document.getElementById('bar'); bar.hidden = false;
+  document.getElementById('nTot').textContent = M.itens.length;
+  let filtro = 'all';
+  function refresh() {
+    const n = sel.size;
+    document.getElementById('nSel').textContent = n;
+    document.getElementById('nSelTxt').textContent = n === 1 ? 'selecionada' : 'selecionadas';
+    document.getElementById('send').disabled = n === 0;
+    tiles.forEach((t, k) => t.hidden = filtro === 'sel' && !sel.has(k));
+    document.getElementById('empty').hidden = !(filtro === 'sel' && n === 0);
+  }
+  function toggle(n) {
+    sel.has(n) ? sel.delete(n) : sel.add(n);
+    const t = tiles.get(n), on = sel.has(n);
+    t.classList.toggle('sel', on); t.querySelector('.pick').setAttribute('aria-pressed', on);
+    save(); refresh(); if (viewer.classList.contains('on')) paintToggle();
+  }
+  grid.addEventListener('click', e => {
+    const t = e.target.closest('.tile'); if (!t) return;
+    if (e.target.closest('.pick')) toggle(+t.dataset.n);
+    else if (e.target.closest('.open')) openViewer(+t.dataset.i);
+  });
+  app.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+    filtro = b.dataset.f;
+    app.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-pressed', x === b));
+    refresh();
+  }));
+  refresh();
+
+  // visualizador
+  const viewer = document.getElementById('viewer'), vImg = document.getElementById('vImg'), vSpin = document.getElementById('vSpin');
+  const vToggle = document.getElementById('vToggle');
+  const cache = new Map(); let cur = 0, lastFocus = null;
+  const visibles = () => M.itens.filter(it => filtro === 'all' || sel.has(it.n));
+  function full(n) {
+    if (!cache.has(n)) {
+      cache.set(n, dec('f/' + pad(n) + '.bin').then(b => URL.createObjectURL(new Blob([b], { type: 'image/jpeg' }))));
+      if (cache.size > 14) { const [k, p] = cache.entries().next().value; cache.delete(k); p.then(u => URL.revokeObjectURL(u)); }
+    }
+    return cache.get(n);
+  }
+  function paintToggle() {
+    const n = visibles()[cur].n, on = sel.has(n);
+    vToggle.textContent = on ? '✓ Selecionada' : 'Selecionar';
+    vToggle.classList.toggle('sel', on); vToggle.setAttribute('aria-pressed', on);
+  }
+  function show() {
+    const list = visibles(); if (!list.length) return closeViewer();
+    cur = (cur + list.length) % list.length;
+    const n = list[cur].n;
+    document.getElementById('vPos').textContent = 'Foto ' + pad(n) + ' · ' + (cur + 1) + ' de ' + list.length;
+    vImg.style.opacity = 0; vSpin.hidden = false;
+    full(n).then(u => { if (visibles()[cur] && visibles()[cur].n === n) { vImg.src = u; vImg.onload = () => { vImg.style.opacity = 1; vSpin.hidden = true; }; } });
+    [1, -1, 2].forEach(d => { const o = list[(cur + d + list.length) % list.length]; if (o) full(o.n); });
+    paintToggle();
+  }
+  function openViewer(i) {
+    const n = M.itens[i].n; cur = visibles().findIndex(it => it.n === n);
+    lastFocus = document.activeElement; viewer.classList.add('on'); document.body.style.overflow = 'hidden';
+    show(); vToggle.focus();
+  }
+  function closeViewer() {
+    viewer.classList.remove('on'); document.body.style.overflow = '';
+    if (lastFocus) lastFocus.focus();
+  }
+  document.getElementById('vPrev').onclick = () => { cur--; show(); };
+  document.getElementById('vNext').onclick = () => { cur++; show(); };
+  document.getElementById('vClose').onclick = closeViewer;
+  vToggle.onclick = () => toggle(visibles()[cur].n);
+  document.addEventListener('keydown', e => {
+    if (sheet.classList.contains('on')) { if (e.key === 'Escape') closeSheet(); return; }
+    if (!viewer.classList.contains('on')) return;
+    if (e.key === 'Escape') closeViewer();
+    else if (e.key === 'ArrowLeft') { cur--; show(); }
+    else if (e.key === 'ArrowRight') { cur++; show(); }
+  });
+  let sx = null;
+  const stage = document.getElementById('stage');
+  stage.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener('touchend', e => {
+    if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 50) { cur += dx < 0 ? 1 : -1; show(); }
+  });
+
+  // bloqueia salvar imagem: menu do botão direito, arrastar, Ctrl/Cmd+S e imprimir
+  ['contextmenu', 'dragstart'].forEach(ev => document.addEventListener(ev, e => {
+    if (e.target.closest('.tile, .viewer')) e.preventDefault();
+  }));
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && ['s', 'p'].includes(e.key.toLowerCase())) e.preventDefault();
+  });
+
+  // envio
+  const sheet = document.getElementById('sheet'), sName = document.getElementById('sName'), sObs = document.getElementById('sObs');
+  sName.value = nome;
+  function lista() { return [...sel].sort((a, b) => a - b); }
+  function mensagem() {
+    const l = lista();
+    const nm = sName.value.trim();
+    try { localStorage.setItem('selnome', nm); } catch (e) {}
+    let t = 'Olá, Manoel! Segue minha seleção de *' + M.nome + '*.\n';
+    if (nm) t += 'Nome: ' + nm + '\n';
+    t += 'Total: ' + l.length + (l.length === 1 ? ' foto' : ' fotos') + '\n';
+    t += 'Fotos: ' + l.map(pad).join(', ') + '\n';
+    if (sObs.value.trim()) t += 'Obs: ' + sObs.value.trim() + '\n';
+    t += 'Código: ' + M.codigo;
+    return t;
+  }
+  function openSheet() {
+    document.getElementById('sResume').textContent = sel.size + (sel.size === 1 ? ' foto selecionada.' : ' fotos selecionadas.');
+    sheet.classList.add('on'); sName.focus();
+  }
+  function closeSheet() { sheet.classList.remove('on'); }
+  document.getElementById('send').onclick = openSheet;
+  document.getElementById('sClose').onclick = closeSheet;
+  sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+  document.getElementById('sWhats').onclick = () => {
+    window.open('https://wa.me/' + M.whats + '?text=' + encodeURIComponent(mensagem()), '_blank', 'noopener');
+  };
+  document.getElementById('sCopy').onclick = async e => {
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(mensagem()); b.textContent = 'Copiado ✓'; }
+    catch (err) { prompt('Copie a lista:', mensagem()); }
+    setTimeout(() => b.textContent = 'Copiar lista', 2000);
+  };
+})();
+</script>
+</body>
+</html>
