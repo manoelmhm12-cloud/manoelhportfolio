@@ -145,7 +145,7 @@ footer a{text-decoration:none}
 .player .box{width:min(1200px,100%);transform:scale(.96);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .player.show .box{transform:none}
 .player .screen{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 44px 90px rgba(0,0,0,.6),0 12px 24px rgba(0,0,0,.4)}
-.player .screen img,.player .screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.player .screen img,.player .screen iframe,.player .screen video{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
 .player .poster{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,3.4vw,44px);background:linear-gradient(to top,rgba(0,0,0,.78) 0%,rgba(0,0,0,0) 58%);color:#F5F5F7}
 .player .ptitle{font-size:clamp(36px,5.4vw,80px);font-stretch:70%;font-weight:700;text-transform:uppercase;line-height:.9;letter-spacing:-.01em}
 .player .psub{margin-top:10px;font-size:clamp(15px,1.4vw,18px);color:#D1D1D6}
@@ -224,7 +224,7 @@ body.lock{overflow:hidden}
 <div class="workshead wrap">
 <div class="row">
 <h2 id="trabalhos-t">Trabalhos</h2>
-<span class="mono" style="font-size:13px">[ 30 vídeos · 6 temas ]</span>
+<span class="mono" style="font-size:13px">[ 31 vídeos · 6 temas ]</span>
 </div>
 <div class="chips mono" role="group" aria-label="Filtrar por tema"><button type="button" class="chip on" data-filter="todos" aria-pressed="true">Todos</button><button type="button" class="chip" data-filter="curtas" aria-pressed="false">Curtas</button><button type="button" class="chip" data-filter="institucional" aria-pressed="false">Institucional</button><button type="button" class="chip" data-filter="casamentos" aria-pressed="false">Casamentos</button><button type="button" class="chip" data-filter="eventos" aria-pressed="false">Eventos</button><button type="button" class="chip" data-filter="gastronomia" aria-pressed="false">Gastronomia</button><button type="button" class="chip" data-filter="games" aria-pressed="false">Games</button></div>
 </div>
@@ -280,10 +280,18 @@ body.lock{overflow:hidden}
 </a></div>
 </section>
 <section class="theme wrap" id="institucional" data-theme="institucional" aria-labelledby="institucional-t">
-<div class="thead"><h3 id="institucional-t" class="mono">[ 02 — Institucional e publicidade ]</h3><p>Peças comerciais para marcas e negócios. <span class="mono">· 7 vídeos</span></p></div>
-<div class="grid"><a class="card" data-preview href="https://drive.google.com/file/d/1eaF9WxPdio4lZOjBG4pKBqg0mkGQr6ww/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Assistir Concentro: Sábado Júnior (abre em nova aba)">
+<div class="thead"><h3 id="institucional-t" class="mono">[ 02 — Institucional e publicidade ]</h3><p>Peças comerciais para marcas e negócios. <span class="mono">· 8 vídeos</span></p></div>
+<div class="grid"><a class="card" data-preview href="media/verdurao-gotas-1080.mp4" target="_blank" rel="noopener" aria-label="Assistir Verdurão: Campanha Gotas (abre em nova aba)">
+<div class="frame f169" style="background:#1E3132"><img class="media" src="media/verdurao-gotas.jpg" alt="" loading="lazy"><video class="media preview" src="media/verdurao-gotas.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><span class="scrim"></span>
+<div class="mono meta"><span>Institucional</span><span>01 / 08</span></div>
+<span class="brand">Verdurão</span>
+<span class="watch mono">▶ Assistir</span>
+</div>
+<span class="ctitle">Campanha Gotas</span>
+</a>
+<a class="card" data-preview href="https://drive.google.com/file/d/1eaF9WxPdio4lZOjBG4pKBqg0mkGQr6ww/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Assistir Concentro: Sábado Júnior (abre em nova aba)">
 <div class="frame f169" style="background:#1E3132"><img class="media" src="media/concentro.jpg" alt="" loading="lazy"><video class="media preview" src="media/concentro.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><span class="scrim"></span>
-<div class="mono meta"><span>4K · 3840×2160</span><span>01 / 07</span></div>
+<div class="mono meta"><span>4K · 3840×2160</span><span>02 / 08</span></div>
 <span class="brand">Concentro</span>
 <span class="watch mono">▶ Assistir</span>
 </div>
@@ -291,7 +299,7 @@ body.lock{overflow:hidden}
 </a>
 <a class="card" data-preview href="https://drive.google.com/file/d/1nDw1DaZ2JFggBLuENkYo_hou06ZS0HAd/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Assistir Outline: Ação R2 (abre em nova aba)">
 <div class="frame f169" style="background:#1E3132"><img class="media" src="media/outline.jpg" alt="" loading="lazy"><video class="media preview" src="media/outline.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><span class="scrim"></span>
-<div class="mono meta"><span>Institucional</span><span>02 / 07</span></div>
+<div class="mono meta"><span>Institucional</span><span>03 / 08</span></div>
 <span class="brand">Outline</span>
 <span class="watch mono">▶ Assistir</span>
 </div>
@@ -299,7 +307,7 @@ body.lock{overflow:hidden}
 </a>
 <a class="card" data-preview href="https://drive.google.com/file/d/13I9ZBsPavnJNxt0Md4MG07nPq8dg-Sjb/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Assistir ARQ: Principal (abre em nova aba)">
 <div class="frame f169" style="background:#1E3132"><img class="media" src="media/arq.jpg" alt="" loading="lazy"><video class="media preview" src="media/arq.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><span class="scrim"></span>
-<div class="mono meta"><span>Institucional</span><span>03 / 07</span></div>
+<div class="mono meta"><span>Institucional</span><span>04 / 08</span></div>
 <span class="brand">ARQ</span>
 <span class="watch mono">▶ Assistir</span>
 </div>
@@ -307,7 +315,7 @@ body.lock{overflow:hidden}
 </a>
 <a class="card" data-preview href="https://drive.google.com/file/d/1_6MZpr6Yz-kbJIGLRHnh-qhvKm23ql7X/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Assistir Nego: Markus (abre em nova aba)">
 <div class="frame f169" style="background:#1E3132"><img class="media" src="media/nego.jpg" alt="" loading="lazy"><video class="media preview" src="media/nego.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><span class="scrim"></span>
-<div class="mono meta"><span>Institucional</span><span>04 / 07</span></div>
+<div class="mono meta"><span>Institucional</span><span>05 / 08</span></div>
 <span class="brand">Nego</span>
 <span class="watch mono">▶ Assistir</span>
 </div>
@@ -315,7 +323,7 @@ body.lock{overflow:hidden}
 </a>
 <a class="card" data-preview href="https://drive.google.com/file/d/147lvTDgnSwYoWIJCHvV36JcACh0XtIbt/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Assistir ABIPAG: Vídeo (abre em nova aba)">
 <div class="frame f169" style="background:#1E3132"><img class="media" src="media/abipag.jpg" alt="" loading="lazy"><video class="media preview" src="media/abipag.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><span class="scrim"></span>
-<div class="mono meta"><span>Institucional</span><span>05 / 07</span></div>
+<div class="mono meta"><span>Institucional</span><span>06 / 08</span></div>
 <span class="brand">ABIPAG</span>
 <span class="watch mono">▶ Assistir</span>
 </div>
@@ -323,7 +331,7 @@ body.lock{overflow:hidden}
 </a>
 <a class="card" data-preview href="https://drive.google.com/file/d/1lZ5KjdZPDUXBcqTwpOpkH6aq0vW6Lait/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Assistir Publitalk: Vídeo (abre em nova aba)">
 <div class="frame f169" style="background:#1E3132"><img class="media" src="media/publitalk.jpg" alt="" loading="lazy"><video class="media preview" src="media/publitalk.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><span class="scrim"></span>
-<div class="mono meta"><span>Institucional</span><span>06 / 07</span></div>
+<div class="mono meta"><span>Institucional</span><span>07 / 08</span></div>
 <span class="brand">Publitalk</span>
 <span class="watch mono">▶ Assistir</span>
 </div>
@@ -331,7 +339,7 @@ body.lock{overflow:hidden}
 </a>
 <a class="card" data-preview href="https://drive.google.com/file/d/1lvTMCiQYgiFxzWZJONgH5fboyWjcmF6S/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Assistir Vinil Collection: Vídeo (abre em nova aba)">
 <div class="frame f169" style="background:#1E3132"><img class="media" src="media/vinil.jpg" alt="" loading="lazy"><video class="media preview" src="media/vinil.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><span class="scrim"></span>
-<div class="mono meta"><span>Institucional</span><span>07 / 07</span></div>
+<div class="mono meta"><span>Institucional</span><span>08 / 08</span></div>
 <span class="brand">Vinil Collection</span>
 <span class="watch mono">▶ Assistir</span>
 </div>
@@ -566,7 +574,7 @@ body.lock{overflow:hidden}
     '[ Destaque ]': '[ Featured ]',
     '▶ Assistir': '▶ Watch',
     'Pódio Vibra 2026': 'Vibra Podium 2026',
-    '[ 30 vídeos · 6 temas ]': '[ 30 videos · 6 categories ]',
+    '[ 31 vídeos · 6 temas ]': '[ 31 videos · 6 categories ]',
     'Todos': 'All', 'Curtas': 'Short films', 'Institucional': 'Corporate', 'Casamentos': 'Weddings', 'Eventos': 'Events', 'Gastronomia': 'Food & beverage',
     '[ 01 — Curtas e projetos autorais ]': '[ 01 — Short films & personal projects ]',
     'Narrativa, direção e experimentação.': 'Storytelling, directing and experimentation.',
@@ -579,8 +587,8 @@ body.lock{overflow:hidden}
     '[ 05 — Gastronomia ]': '[ 05 — Food & beverage ]',
     'Vídeos para restaurantes e cafés.': 'Videos for restaurants and cafés.',
     'Vídeos para estúdios e marcas de jogos.': 'Videos for game studios and brands.',
-    '· 2 vídeos': '· 2 videos', '· 4 vídeos': '· 4 videos', '· 6 vídeos': '· 6 videos', '· 7 vídeos': '· 7 videos',
-    'Curta-metragem': 'Short film', 'Filme': 'Film', 'Vídeo': 'Video', 'Vídeo 1': 'Video 1', 'Vídeo 2': 'Video 2', 'Vídeo 3': 'Video 3',
+    '· 2 vídeos': '· 2 videos', '· 4 vídeos': '· 4 videos', '· 6 vídeos': '· 6 videos', '· 7 vídeos': '· 7 videos', '· 8 vídeos': '· 8 videos',
+    'Curta-metragem': 'Short film', 'Campanha Gotas': 'Gotas campaign', 'Filme': 'Film', 'Vídeo': 'Video', 'Vídeo 1': 'Video 1', 'Vídeo 2': 'Video 2', 'Vídeo 3': 'Video 3',
     'Ação R2': 'R2 activation', 'Principal': 'Main film',
     'Ensaios da Anitta': 'Anitta Rehearsals',
     'Inauguração, ambientação': 'Grand opening, ambience', 'Inauguração, malhação': 'Grand opening, workout', 'Aniversário de 1 ano': '1st anniversary',
@@ -748,8 +756,9 @@ body.lock{overflow:hidden}
   var pPoster = document.getElementById('pPoster'), pUi = document.getElementById('pPosterUi'), pPlay = document.getElementById('pPlay');
   var current = null, opener = null;
   function openPlayer(a) {
-    var m = a.href.match(/\/d\/([^/]+)/); if (!m) return false;
-    current = m[1]; opener = a;
+    var m = a.href.match(/\/d\/([^/]+)/), local = /\.mp4($|\?)/.test(a.href);
+    if (!m && !local) return false;
+    current = local ? a.href : m[1]; opener = a;
     var img = a.querySelector('img.media'), vid = a.querySelector('video');
     pPoster.src = img ? img.src : (vid && vid.poster) || '';
     var brand = a.querySelector('.brand'), sub = a.querySelector('.ctitle') || a.querySelector('.sub'), meta = a.querySelector('.meta span:first-child') || a.querySelector('.meta');
@@ -757,7 +766,8 @@ body.lock{overflow:hidden}
     document.getElementById('pSub').textContent = sub ? sub.textContent : '';
     document.getElementById('pMeta').textContent = meta ? meta.textContent : '';
     document.getElementById('pOpen').href = a.href;
-    var old = screen.querySelector('iframe'); if (old) old.remove();
+    document.getElementById('pOpen').hidden = local;
+    var old = screen.querySelector('iframe, video'); if (old) old.remove();
     pPoster.hidden = false; pUi.hidden = false;
     player.hidden = false; document.body.classList.add('lock');
     requestAnimationFrame(function () { player.classList.add('show'); });
@@ -766,12 +776,20 @@ body.lock{overflow:hidden}
   }
   function closePlayer() {
     player.classList.remove('show');
-    var f = screen.querySelector('iframe'); if (f) f.remove();
+    var f = screen.querySelector('iframe, video'); if (f) { if (f.pause) f.pause(); f.remove(); }
     setTimeout(function () { player.hidden = true; }, reduced ? 0 : 300);
     document.body.classList.remove('lock');
     if (opener) opener.focus();
   }
   pPlay.addEventListener('click', function () {
+    if (/\.mp4($|\?)/.test(current)) {
+      var v = document.createElement('video');
+      v.src = current; v.controls = true; v.autoplay = true; v.playsInline = true;
+      v.setAttribute('controlslist', 'nodownload'); v.style.objectFit = 'contain'; v.style.background = '#000';
+      screen.appendChild(v); pPoster.hidden = true; pUi.hidden = true;
+      var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+      return;
+    }
     var f = document.createElement('iframe');
     f.src = 'https://drive.google.com/file/d/' + current + '/preview';
     f.allow = 'autoplay; fullscreen'; f.allowFullscreen = true; f.title = document.getElementById('pTitle').textContent;
